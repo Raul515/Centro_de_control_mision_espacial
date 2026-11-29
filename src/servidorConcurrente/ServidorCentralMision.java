@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 public class ServidorCentralMision {
 
@@ -32,8 +33,8 @@ public class ServidorCentralMision {
             System.out.println("Servidor central de la mision iniciado en el puerto: " + PUERTO);
             System.out.println("Esperando operadores de vuelo...\n");
 
-            //SimulacionVuelo simulador = new SimulacionVuelo(estadoCohete);
-            //schedulerVuelo.scheduleAtFixedRate(simulador, 0, 1, TimeUnit.SECONDS)
+            SimulacionVuelo simulador = new SimulacionVuelo(estadoCohete);
+            schedulerVuelo.scheduleAtFixedRate(simulador, 0, 1, TimeUnit.SECONDS);
 
             while (true) {
                 try {
