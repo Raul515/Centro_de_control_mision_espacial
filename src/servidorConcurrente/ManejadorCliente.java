@@ -50,6 +50,12 @@ public class ManejadorCliente implements Runnable{
 		} catch (IOException e) {
 			System.err.println("Error comunicación cliente: " + e.getMessage());
         } finally {
+            if (rolAsignado != null) {
+                estadoCohete.liberalRol(rolAsignado);
+                ServidorCentralMision.difundir("[SISTEMA] El operador " + rolAsignado + " se ha desconectado.");
+            }
+            ServidorCentralMision.eliminarCliente(this);
+
             try {
                 if (s != null && !s.isClosed()){
                     s.close();
@@ -85,79 +91,118 @@ public class ManejadorCliente implements Runnable{
                 if (rolAsignado != null){
                     boolean abortado = estadoCohete.abortarMision("Orden de abortar emitida por: " + rolAsignado);
                     if(abortado){
-                        salida.println("Aborto Confirmado");
+                        ServidorCentralMision.difundir("[ALARMA] MISION ABORTADA por orden de " + rolAsignado + ". Motores apagados.");
+                        enviarMensaje("Aborto Confirmado");
                     }else{
-                        salida.println("La mision ya estaba abortada o completada");
+                        enviarMensaje("La mision ya estaba abortada o completada");
                     }
                 }else{
-                    salida.println("No estas autenticado, no puedes abortar");
+                    enviarMensaje("No estas autenticado, no puedes abortar");
                 }
                 break;
 
             case Protocolo.CMD_CUENTA_ATRAS:
-                // Hacer logica cuenta atras
+                if(rolAsignado == Rol.VUELO){
+                    if (estadoCohete.iniciarCuentaAtras()) {
+                        ServidorCentralMision.difundir("[LANZAMIENTO] Secuencia de CUENTA ATRAS iniciada por VUELO.");
+                    }else{
+                        enviarMensaje("No se puede iniciar la cuenta atras (primero debe aprobarse el sondeo Go/No-Go).");
+                    }
+                }else{
+                    enviarMensaje("Permiso denegado: solo el director de VUELO puede iniciar la cuenta atras.");
+                }
                 break;
 
             case Protocolo.CMD_INICIAR_SONDEO:
-                // Hacer logica inicio sondeo
+                if(rolAsignado == Rol.VUELO){
+                    if(estadoCohete.empezarSondeo()){
+                        ServidorCentralMision.difundir("[SONDEO] Ronda Go/No-Go iniciada por VUELO. Emitid voto con: VOTAR GO | VOTAR NOGO");
+                    }else{
+                        enviarMensaje("No se puede iniciar el sondeo (la mision debe estar en estado ESPERA).");
+                    }
+                }else{
+                    enviarMensaje("Permiso denegado: solo el director de VUELO puede iniciar el sondeo Go/No-Go.");
+                }
                 break;
 
             case Protocolo.CMD_LOGIN:
-                // Hacer logica login
+                if(rolAsignado == null){
+                    if(partes.length == 2){
+                        try {
+                            Rol rolSolicitado = Rol.valueOf(partes[1].toUpperCase());
+                            if (estadoCohete.asignarRol(rolSolicitado)) {
+                                this.rolAsignado = rolSolicitado;
+                                enviarMensaje("LOGIN OK - Rol asignado: " + rolAsignado);
+                                ServidorCentralMision.difundir("[SISTEMA] Operador " + rolAsignado + " conectado y en posicion.");
+                            } else {
+                                enviarMensaje("LOGIN ERROR - El rol " + rolSolicitado + " ya esta ocupado.");
+                            }
+                        } catch (IllegalArgumentException ex) {
+                            enviarMensaje("LOGIN ERROR - Rol no valido. Usa: VUELO, PROPULSION o DINAMICA.");
+                        }
+                    }else{
+                        enviarMensaje("Uso correcto: LOGIN <VUELO|PROPULSION|DINAMICA>");
+                    }
+                }else{
+                    enviarMensaje("Ya estas identificado con el rol: " + rolAsignado);
+                }
                 break;
             
             case Protocolo.CMD_SALIR:
-                salida.println("Sesion finalizada.");
+                enviarMensaje("Sesion finalizada.");
                 return false;
 
             case Protocolo.CMD_SEPARAR_ETAPAS:
                 if(rolAsignado == Rol.PROPULSION || rolAsignado == Rol.DINAMICA){
                     boolean separado = estadoCohete.separarEtapas();
                     if(separado){
-                        salida.println("Separacion de las etapas correcta");
+                        ServidorCentralMision.difundir("[VUELO] Separacion de etapas completada por " + rolAsignado + ". Etapa 2 activa.");
+                        enviarMensaje("Separacion de las etapas correcta");
                     }else{
-                        salida.println("No se pueden separar las etapas (el cohete no esta en vuelo o ya esta en etapa 2)");
+                        enviarMensaje("No se pueden separar las etapas (el cohete no esta en vuelo o ya esta en etapa 2)");
                     }
                 }else{
-                    salida.println("Solo los directores de PROPULSION y DINAMICA pueden ordenar la separacion de etapas.");
+                    enviarMensaje("Solo los directores de PROPULSION y DINAMICA pueden ordenar la separacion de etapas.");
                 }   
 
                 break;
 
             case Protocolo.CMD_TELEMETRIA:
                 // Cualquiera puede consultar la telemetría 
-                salida.println(estadoCohete.toStringTelemetriaVuelo());
+                enviarMensaje(estadoCohete.toStringTelemetriaVuelo());
                 break;
 
             case Protocolo.CMD_VOTAR:
                 if(rolAsignado != null){
                     if(partes.length == 2){
                         String opcion = partes[1].toUpperCase();
-                        boolean esGO = false;
-                        if(opcion.equals("GO")){
-                            esGO = true;
-                        }else if (opcion.equals("NOGO")) {
-                            esGO = false;
-                        }else{
-                            salida.println("Opcion no valida, usa GO o NOGO");
-                            return false;
-                        }
+                        if (opcion.equals("GO") || opcion.equals("NOGO")) {
+                            boolean esGO = opcion.equals("GO");
+                            boolean registrado = estadoCohete.registrarVoto(rolAsignado, esGO);
 
-                        boolean registrado =  estadoCohete.registrarVoto(rolAsignado, esGO);
-                        if(registrado){
-                            salida.println("Voto registrado correctamente, voto: " + (esGO ? "GO" : "NO-GO"));
+                            if (registrado) {
+                                ServidorCentralMision.difundir("[SONDEO] " + rolAsignado + " vota: " + (esGO ? "GO" : "NO-GO"));
+                                if (!esGO) {
+                                    ServidorCentralMision.difundir("[SONDEO] Sondeo cancelado por NO-GO. La mision vuelve a ESPERA.");
+                                } else if (estadoCohete.comprobarVotosPositivos()) {
+                                    ServidorCentralMision.difundir("[SONDEO] Todos los operadores en GO. Estado: LISTO_DESPEGUE. VUELO puede iniciar CUENTA_ATRAS.");
+                                }
+                            } else {
+                                enviarMensaje("No se pudo registrar el voto (no hay ningun sondeo activo).");
+                            }
+                        } else {
+                            enviarMensaje("Opcion no valida, usa GO o NOGO.");
                         }
-
-                    }else{
-                        salida.println("Uso correcto: VOTAR GO o VOTAR NOGO");
+                    } else {
+                        enviarMensaje("Uso correcto: VOTAR GO o VOTAR NOGO");
                     }
-
-                }else{
-                    salida.print("Debes identificarte primero con LOGIN");
+                } else {
+                    enviarMensaje("Debes identificarte primero con LOGIN.");
                 }
                 break;
+                
             default:
-                salida.println(" Comando no reconocido: " + comando); 
+                enviarMensaje(" Comando no reconocido: " + comando); 
                 break;
         }
 
