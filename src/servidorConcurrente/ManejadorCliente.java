@@ -203,7 +203,19 @@ public class ManejadorCliente implements Runnable{
                     enviarMensaje("Debes identificarte primero con LOGIN.");
                 }
                 break;
-                
+            
+            case Protocolo.CMD_REINICIAR:
+                if(rolAsignado == Rol.VUELO){
+                    if(estadoCohete.reiniarMision()){
+                        ServidorCentralMision.difundir("[SISTEMA] Mision reiniciada por VUELO. Cohete listo en rampa (ESPERA).");
+                    }else{
+                        enviarMensaje("Solo se puede reiniciar la mision si esta ABORTADA o COMPLETADA.");
+                    }
+                }else{
+                    enviarMensaje("Permiso denegado: solo el director de VUELO puede reiniciar la mision.");
+                }
+                break;
+            
             default:
                 enviarMensaje(" Comando no reconocido: " + comando); 
                 break;

@@ -12,7 +12,6 @@ public class Protocolo {
     public static final String CMD_TELEMETRIA = "TELEMETRIA";       
     public static final String CMD_SEPARAR_ETAPAS = "SEPARAR_ETAPAS";       
     public static final String CMD_ABORTAR = "ABORTAR";       
-    public static final String CMD_SALIR = "SALIR";      
-    
-       
+    public static final String CMD_SALIR = "SALIR";
+    public static final String CMD_REINICIAR = "REINICIAR";
 }

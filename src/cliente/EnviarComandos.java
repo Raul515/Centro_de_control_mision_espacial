@@ -73,6 +73,11 @@ public class EnviarComandos implements Runnable{
                         break;
 
                     case "9":
+                        pw.println(Protocolo.CMD_REINICIAR);
+                        comandoEnviado = true;
+                        break;
+
+                    case "10":
                         pw.println(Protocolo.CMD_SALIR);
                         conectado = false;
                         break;
@@ -82,7 +87,7 @@ public class EnviarComandos implements Runnable{
                         break;
 
                     default:
-                        System.out.println("Opción incorrecta. ¿Que quieres hacer? Introduce un numero del 0 al 9 (0 para ver el menu):");
+                        System.out.println("Opción incorrecta. ¿Que quieres hacer? Introduce un numero del 0 al 10 (0 para ver el menu):");
                         break;
                 }
 
@@ -113,7 +118,8 @@ public class EnviarComandos implements Runnable{
         System.out.println("6.- Separar las Etapas (Solo PROPULSION / DINAMICA)");
         System.out.println("7.- Recibir la Telemetria del Cohete (Todos)");
         System.out.println("8.- Abortar Mision (Todos)");
-        System.out.println("9.- Salir.");
+        System.out.println("9.- Reiniciar Mision (Solo VUELO)");
+        System.out.println("10.- Salir.");
         System.out.println("¿Que quieres hacer? Introduce el numero de opcion:");
     }
 

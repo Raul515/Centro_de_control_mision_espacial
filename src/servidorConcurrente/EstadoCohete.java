@@ -216,4 +216,19 @@ public class EstadoCohete {
         String telemetria = "TELEM|ALT:"+altitud+"|VEL:"+velocidad+"|COMBUSTIBLE:"+cantidadCombustible+"|ETAPA:"+etapa;
         return telemetria;
     }
+
+    public synchronized boolean reiniarMision(){
+        boolean estaReiniciada = false;
+        if(estado == EstadoMision.ABORTADA || estado == EstadoMision.COMPLETADA){
+            altitud = 0.0;
+            velocidad = 0.0;
+            cantidadCombustible = 100.0;
+            etapa = 1;
+            segundosRestantes = 10;
+            votosSondeo.clear();
+            estado = EstadoMision.ESPERA;
+            estaReiniciada = true;
+        }
+        return estaReiniciada;
+    }
 }
