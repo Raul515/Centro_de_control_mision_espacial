@@ -6,6 +6,7 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 
+import herramientas.EstadoMision;
 import herramientas.Protocolo;
 import herramientas.Rol;
 
@@ -91,10 +92,13 @@ public class ManejadorCliente implements Runnable{
                 if (rolAsignado != null){
                     boolean abortado = estadoCohete.abortarMision("Orden de abortar emitida por: " + rolAsignado);
                     if(abortado){
-                        ServidorCentralMision.difundir("[ALARMA] MISION ABORTADA por orden de " + rolAsignado + ". Motores apagados.");
-                        enviarMensaje("Aborto Confirmado");
+                        if (estadoCohete.getEstado() == EstadoMision.ESPERA) {
+                            ServidorCentralMision.difundir("[DETENCION] Secuencia cancelada en rampa por " + rolAsignado + ". El cohete vuelve a ESPERA.");
+                        } else {
+                            ServidorCentralMision.difundir("[ALARMA] MISION ABORTADA EN VUELO por orden de " + rolAsignado + ". Motores apagados.");
+                        }
                     }else{
-                        enviarMensaje("La mision ya estaba abortada o completada");
+                        enviarMensaje("No hay ninguna secuencia o vuelo activo que abortar (estado actual: " + estadoCohete.getEstado() + ").");
                     }
                 }else{
                     enviarMensaje("No estas autenticado, no puedes abortar");
@@ -118,7 +122,7 @@ public class ManejadorCliente implements Runnable{
                     if(estadoCohete.empezarSondeo()){
                         ServidorCentralMision.difundir("[SONDEO] Ronda Go/No-Go iniciada por VUELO. Emitid voto con: VOTAR GO | VOTAR NOGO");
                     }else{
-                        enviarMensaje("No se puede iniciar el sondeo (la mision debe estar en estado ESPERA).");
+                        enviarMensaje("No se puede iniciar el sondeo (la mision debe estar en ESPERA y haber al menos 2 operadores conectados).");
                     }
                 }else{
                     enviarMensaje("Permiso denegado: solo el director de VUELO puede iniciar el sondeo Go/No-Go.");
@@ -157,7 +161,6 @@ public class ManejadorCliente implements Runnable{
                     boolean separado = estadoCohete.separarEtapas();
                     if(separado){
                         ServidorCentralMision.difundir("[VUELO] Separacion de etapas completada por " + rolAsignado + ". Etapa 2 activa.");
-                        enviarMensaje("Separacion de las etapas correcta");
                     }else{
                         enviarMensaje("No se pueden separar las etapas (el cohete no esta en vuelo o ya esta en etapa 2)");
                     }

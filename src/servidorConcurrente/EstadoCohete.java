@@ -112,7 +112,7 @@ public class EstadoCohete {
 
     public synchronized boolean empezarSondeo(){
         boolean seEmpieza = false;
-        if(estado == EstadoMision.ESPERA){
+        if(estado == EstadoMision.ESPERA && rolesActivos.size() >= 2){
             votosSondeo.clear();
             estado = EstadoMision.SONDEO;
             seEmpieza = true;
@@ -190,8 +190,16 @@ public class EstadoCohete {
     public synchronized boolean abortarMision(String razon){
         boolean misionAbortada = false;
         if(estado != EstadoMision.ABORTADA && estado != EstadoMision.COMPLETADA){
-            estado = EstadoMision.ABORTADA;
-            misionAbortada = true;
+            if (estado == EstadoMision.VUELO){
+                estado = EstadoMision.ABORTADA;
+                misionAbortada = true;
+            }else if(estado == EstadoMision.CUENTA_ATRAS || estado == EstadoMision.SONDEO || estado == EstadoMision.LISTO_DESPEGUE){
+                estado = EstadoMision.ESPERA;
+                segundosRestantes = 10;
+                votosSondeo.clear();
+                misionAbortada = true;
+            }
+            
         }
         return misionAbortada;
     }
