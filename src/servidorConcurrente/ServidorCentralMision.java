@@ -30,7 +30,7 @@ public class ServidorCentralMision {
 
         try(ServerSocket server = new ServerSocket(PUERTO)){
             System.out.println("Servidor central de la mision iniciado en el puerto: " + PUERTO);
-            System.out.println("Esperando operadores de vuelo...\\n");
+            System.out.println("Esperando operadores de vuelo...\n");
 
             //SimulacionVuelo simulador = new SimulacionVuelo(estadoCohete);
             //schedulerVuelo.scheduleAtFixedRate(simulador, 0, 1, TimeUnit.SECONDS)

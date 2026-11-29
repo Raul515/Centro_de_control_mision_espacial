@@ -25,50 +25,49 @@ public class EnviarComandos implements Runnable{
             boolean conectado = true;
 
             while (conectado) {
-                int opcion = sc.nextInt();
-                sc.nextLine(); // Limpiar buffer
+                String opcion = sc.nextLine().trim();
 
                 switch (opcion) {
-                    case 0:
+                    case "0":
                         mostrarMenu();
                         break;
                     
-                    case 1:
+                    case "1":
                         System.out.println("¿Que rol quieres? (VUELO, PROPULSION o DINAMICA)");
                         String rol = sc.nextLine();
                         pw.println(Protocolo.CMD_LOGIN + Protocolo.separador + rol);
 
                         break;
 
-                    case 2:
+                    case "2":
                         pw.println(Protocolo.CMD_INICIAR_SONDEO);
                         break;
 
-                    case 3:
+                    case "3":
                         pw.println(Protocolo.CMD_VOTAR + Protocolo.separador + "GO");
                         break;
 
-                    case 4:
+                    case "4":
                         pw.println(Protocolo.CMD_VOTAR + Protocolo.separador + "NOGO");
                         break;
 
-                    case 5:
+                    case "5":
                         pw.println(Protocolo.CMD_CUENTA_ATRAS);
                         break;
 
-                    case 6:
+                    case "6":
                         pw.println(Protocolo.CMD_SEPARAR_ETAPAS);
                         break;
 
-                    case 7:
+                    case "7":
                         pw.println(Protocolo.CMD_TELEMETRIA);
                         break;
 
-                    case 8:
+                    case "8":
                         pw.println(Protocolo.CMD_ABORTAR);
                         break;
 
-                    case 9:
+                    case "9":
                         pw.println(Protocolo.CMD_SALIR);
                         conectado = false;
                         break;
