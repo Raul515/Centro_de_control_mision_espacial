@@ -206,7 +206,7 @@ public class ManejadorCliente implements Runnable{
             
             case Protocolo.CMD_REINICIAR:
                 if(rolAsignado == Rol.VUELO){
-                    if(estadoCohete.reiniarMision()){
+                    if(estadoCohete.reiniciarMision()){
                         ServidorCentralMision.difundir("[SISTEMA] Mision reiniciada por VUELO. Cohete listo en rampa (ESPERA).");
                     }else{
                         enviarMensaje("Solo se puede reiniciar la mision si esta ABORTADA o COMPLETADA.");

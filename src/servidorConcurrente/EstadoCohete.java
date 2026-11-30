@@ -37,55 +37,55 @@ public class EstadoCohete {
 
 
     // GETTERS Y SETTERS
-    public double getAltitud() {
+    public synchronized double getAltitud() {
         return altitud;
     }
 
-    public void setAltitud(double altitud) {
+    public synchronized void setAltitud(double altitud) {
         this.altitud = altitud;
     }
 
-    public double getVelocidad() {
+    public synchronized double getVelocidad() {
         return velocidad;
     }
 
-    public void setVelocidad(double velocidad) {
+    public synchronized void setVelocidad(double velocidad) {
         this.velocidad = velocidad;
     }
 
-    public double getCantidadCombustible() {
+    public synchronized double getCantidadCombustible() {
         return cantidadCombustible;
     }
 
-    public void setCantidadCombustible(double cantidadCombustible) {
+    public synchronized void setCantidadCombustible(double cantidadCombustible) {
         this.cantidadCombustible = cantidadCombustible;
     }
 
-    public int getEtapa() {
+    public synchronized int getEtapa() {
         return etapa;
     }
 
-    public void setEtapa(int etapa) {
+    public synchronized void setEtapa(int etapa) {
         this.etapa = etapa;
     }
 
-    public int getSegundosRestantes() {
+    public synchronized  int getSegundosRestantes() {
         return segundosRestantes;
     }
 
-    public void setSegundosRestantes(int segundosRestantes) {
+    public synchronized void setSegundosRestantes(int segundosRestantes) {
         this.segundosRestantes = segundosRestantes;
     }
 
-    public EstadoMision getEstado() {
+    public synchronized EstadoMision getEstado() {
         return estado;
     }
 
-    public void setEstado(EstadoMision estado) {
+    public synchronized void setEstado(EstadoMision estado) {
         this.estado = estado;
     }
 
-    public Map<Rol, Boolean> getVotosSondeo() {
+    public synchronized Map<Rol, Boolean> getVotosSondeo() {
         return votosSondeo;
     }
 
@@ -213,11 +213,11 @@ public class EstadoCohete {
     }
 
     public synchronized String toStringTelemetriaVuelo(){
-        String telemetria = "TELEM|ALT:"+altitud+"|VEL:"+velocidad+"|COMBUSTIBLE:"+cantidadCombustible+"|ETAPA:"+etapa;
+        String telemetria = String.format("TELEM|ALT:%.1f|VEL:%.1f|COMBUSTIBLE:%.1f|ETAPA:%d", altitud, velocidad, cantidadCombustible, etapa);
         return telemetria;
     }
 
-    public synchronized boolean reiniarMision(){
+    public synchronized boolean reiniciarMision(){
         boolean estaReiniciada = false;
         if(estado == EstadoMision.ABORTADA || estado == EstadoMision.COMPLETADA){
             altitud = 0.0;
