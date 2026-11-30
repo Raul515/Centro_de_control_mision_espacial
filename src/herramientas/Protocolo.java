@@ -14,4 +14,7 @@ public class Protocolo {
     public static final String CMD_ABORTAR = "ABORTAR";       
     public static final String CMD_SALIR = "SALIR";
     public static final String CMD_REINICIAR = "REINICIAR";
+
+    // Para UDP
+    public static final String CMD_UDP_PORT = "UDP_PORT";
 }

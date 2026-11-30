@@ -1,6 +1,10 @@
 package servidorConcurrente;
 
 import java.io.IOException;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
@@ -18,6 +22,10 @@ public class ServidorCentralMision {
     public static List<ManejadorCliente> clientesConectados = Collections.synchronizedList(new ArrayList<>());
     public static EstadoCohete estadoCohete = new EstadoCohete();
 
+    // UDP
+    public static DatagramSocket serverUDP;
+    public static List<InetSocketAddress> destinosUDP = Collections.synchronizedList(new ArrayList<>());
+
 
 
     public static void main(String[] args) {
@@ -29,8 +37,11 @@ public class ServidorCentralMision {
         System.out.println(" CENTRO DE CONTROL ESPACIAL - SERVIDOR CENTRAL ");
         System.out.println("=================================================");        
 
-        try(ServerSocket server = new ServerSocket(PUERTO)){
-            System.out.println("Servidor central de la mision iniciado en el puerto: " + PUERTO);
+        try(ServerSocket server = new ServerSocket(PUERTO);
+            DatagramSocket udp = new DatagramSocket()){
+
+            serverUDP = udp;
+            System.out.println("Servidor central de la mision iniciado en el puerto: " + PUERTO + " | UDP:" + udp.getLocalPort());
             System.out.println("Esperando operadores de vuelo...\n");
 
             SimulacionVuelo simulador = new SimulacionVuelo(estadoCohete);
@@ -80,5 +91,41 @@ public class ServidorCentralMision {
         String rol = (c.getRolAsignado() != null) ? c.getRolAsignado().name() : "SIN_ROL";
         System.out.println("Operador [" + rol + "] desconectado. Quedan activos: " + clientesConectados.size());
     }
+
+    // Metodos para UDP
+    public static boolean registrarClienteUDP(InetAddress ip, int puerto){
+        boolean registrado = false;
+        try {
+            InetSocketAddress destino = new InetSocketAddress(ip, puerto);
+            destinosUDP.add(destino);
+            registrado = true;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return registrado;
+    }
+
+    public static boolean eliminarClienteUDP(InetSocketAddress destino){
+        boolean eliminado = false;
+        if(destino != null){
+            destinosUDP.remove(destino);
+            eliminado = true;
+        }
+        return eliminado;
+    }
+
+    public static void difundirUDP(String mensaje){
+        synchronized(destinosUDP){
+            byte buffer[] = mensaje.getBytes();
+            for(InetSocketAddress destino : destinosUDP){
+                DatagramPacket packet = new DatagramPacket(buffer, buffer.length,destino.getAddress(), destino.getPort());
+                try {
+                    serverUDP.send(packet);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    } 
 
 }

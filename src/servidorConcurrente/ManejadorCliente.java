@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.net.InetSocketAddress;
 import java.net.Socket;
 
 import herramientas.EstadoMision;
@@ -19,6 +20,8 @@ public class ManejadorCliente implements Runnable{
     private PrintWriter salida;
     private BufferedReader entrada;
     
+    // UDP
+    private InetSocketAddress destinoUDP = null;
 
     public ManejadorCliente(Socket s, EstadoCohete estadoCohete) {
         this.s = s;
@@ -61,6 +64,9 @@ public class ManejadorCliente implements Runnable{
                 if (s != null && !s.isClosed()){
                     s.close();
                 } 
+                if(destinoUDP != null){
+                    ServidorCentralMision.eliminarClienteUDP(destinoUDP);
+                }
             } catch (IOException e) {
                 System.err.println("Error al cerrar socket de cliente: " + e.getMessage());
             }
@@ -216,6 +222,19 @@ public class ManejadorCliente implements Runnable{
                 }
                 break;
             
+            case Protocolo.CMD_UDP_PORT:
+                if (partes.length == 2) {
+                    try {
+                        int puerto = Integer.parseInt(partes[1]);
+                        this.destinoUDP = new InetSocketAddress(s.getInetAddress(), puerto);
+                        ServidorCentralMision.registrarClienteUDP(s.getInetAddress(), puerto);
+                        enviarMensaje("Cliente UDP conectado en el puerto: " + puerto);
+                    } catch (NumberFormatException e) {
+                        enviarMensaje("Puerto UDP no valido.");
+                    }
+                }
+                break;
+                
             default:
                 enviarMensaje(" Comando no reconocido: " + comando); 
                 break;

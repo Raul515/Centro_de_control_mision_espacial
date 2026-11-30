@@ -10,9 +10,15 @@ import herramientas.Protocolo;
 public class EnviarComandos implements Runnable{
     
     private Socket s;
+    private int puertoUDP;
 
     public EnviarComandos(Socket s) {
         this.s = s;
+    }
+
+    public EnviarComandos(Socket s, int puertoUDP) {
+        this.s = s;
+        this.puertoUDP = puertoUDP;
     }
 
     @Override
@@ -21,6 +27,7 @@ public class EnviarComandos implements Runnable{
         try(PrintWriter  pw = new PrintWriter(s.getOutputStream(), true);
             Scanner sc = new Scanner(System.in)) {
 
+            pw.println(Protocolo.CMD_UDP_PORT + Protocolo.separador + puertoUDP);
             mostrarMenu();
             boolean conectado = true;
 

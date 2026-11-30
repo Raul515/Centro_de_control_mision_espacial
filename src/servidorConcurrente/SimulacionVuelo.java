@@ -107,7 +107,7 @@ public class SimulacionVuelo implements Runnable{
                 }
 
                 estadoCohete.actualizarParametrosVuelo(incAltitud, incVelocidad, gastoCombustible);
-                ServidorCentralMision.difundir(estadoCohete.toStringTelemetriaVuelo());
+                ServidorCentralMision.difundirUDP(estadoCohete.toStringTelemetriaVuelo());
 
                 if (estadoCohete.getAltitud() >= ALTITUD_OBJETIVO) {
                     estadoCohete.setEstado(EstadoMision.COMPLETADA);
