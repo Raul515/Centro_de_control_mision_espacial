@@ -45,7 +45,7 @@ public class ServidorCentralMision {
             System.out.println("Esperando operadores de vuelo...\n");
 
             SimulacionVuelo simulador = new SimulacionVuelo(estadoCohete);
-            schedulerVuelo.scheduleAtFixedRate(simulador, 0, 1, TimeUnit.SECONDS);
+            schedulerVuelo.scheduleAtFixedRate(simulador, 0, 1, TimeUnit.SECONDS); // para ejecutar la simulacion cada seg
 
             while (true) {
                 try {

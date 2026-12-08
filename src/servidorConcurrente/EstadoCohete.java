@@ -8,6 +8,7 @@ import java.util.Set;
 import herramientas.*;
 
 
+// Clase que actua como monitor compartido entre hilos de clientes y el hilo de simulacion 
 public class EstadoCohete {
 
     // Variables Telemetria
@@ -187,15 +188,16 @@ public class EstadoCohete {
         return separacionCompletada;
     }
 
+    
     public synchronized boolean abortarMision(String razon){
         boolean misionAbortada = false;
         if(estado != EstadoMision.ABORTADA && estado != EstadoMision.COMPLETADA){
-            if (estado == EstadoMision.VUELO){
+            if (estado == EstadoMision.VUELO){ // Si el cohete estaba en vuelo se aborta y acaba la mision
                 estado = EstadoMision.ABORTADA;
                 misionAbortada = true;
             }else if(estado == EstadoMision.CUENTA_ATRAS || estado == EstadoMision.SONDEO || estado == EstadoMision.LISTO_DESPEGUE){
-                estado = EstadoMision.ESPERA;
-                segundosRestantes = 10;
+                estado = EstadoMision.ESPERA;   // Si se aborta sin estar todavia en vuelo, se vuelve a poner en espera
+                segundosRestantes = 10;         // para poder volver a lanzarlo
                 votosSondeo.clear();
                 misionAbortada = true;
             }
